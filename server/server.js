@@ -5,16 +5,21 @@ const dotenv = require("dotenv");
 const helmet = require("helmet");
 const morgan = require("morgan");
 const compression = require("compression");
+const rateLimit = require("express-rate-limit");
 
 dotenv.config();
 
 const app = express();
+
+const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 20, message: { message: "Too many requests, try again later" } });
 
 app.use(helmet());
 app.use(compression());
 app.use(morgan("dev"));
 app.use(cors({ origin: process.env.CLIENT_URL || "http://localhost:5173", credentials: true }));
 app.use(express.json());
+
+app.use("/api/auth", authLimiter);
 
 mongoose
   .connect(process.env.MONGO_URI)
